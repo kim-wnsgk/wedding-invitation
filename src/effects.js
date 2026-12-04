@@ -41,7 +41,10 @@ export function setSky(p, reduceMotion) {
       `<i style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 45).toFixed(1)}%;--d:${(Math.random() * 3).toFixed(1)}s;--s:${(0.6 + Math.random() * 0.9).toFixed(2)}"></i>`).join('');
     document.body.appendChild(stars);
   }
-  stars.style.opacity = Math.max(0, (p - 0.72) / 0.28).toFixed(3);
+  const op = Math.max(0, (p - 0.72) / 0.28);
+  stars.style.opacity = op.toFixed(3);
+  // 안 보일 때는 반짝임 애니메이션도 멈춤
+  stars.style.display = op > 0 ? '' : 'none';
   setRays(p, reduceMotion);
 
 }

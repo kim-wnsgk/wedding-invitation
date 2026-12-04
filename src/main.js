@@ -119,6 +119,29 @@ const accountGroup = (label, list) =>
       </details>`
     : '';
 
+// ---------- 저녁 야경: 밤(19시~5시)에 열면 대표 사진이 은은한 밤 풍경으로 (주소 끝에 ?night 로 미리보기) ----------
+const nightHour = new Date().getHours();
+const isNight = !reduceMotion && (new URLSearchParams(location.search).has('night') || nightHour >= 19 || nightHour < 5);
+function nightScene() {
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  // 멀리 보이는 도시: 건물 실루엣 + 하나둘 켜지는 창문 불빛
+  let x = 0, bld = '', win = '', k = 0;
+  while (x < 400) {
+    const bw = 16 + Math.round(rnd() * 26), bh = 22 + Math.round(rnd() * 42), top = 80 - bh;
+    bld += `<rect x="${x}" y="${top}" width="${bw - 2}" height="${bh}"/>`;
+    for (let wy = top + 5; wy < 74; wy += 7) for (let wx = x + 3; wx < x + bw - 5; wx += 6) {
+      if (rnd() < 0.42) win += `<rect x="${wx}" y="${wy}" width="3" height="3.4" style="--d:${(1.2 + rnd() * 5).toFixed(2)}s"/>`;
+      k++;
+    }
+    x += bw;
+  }
+  const stars = Array.from({ length: 16 }, () => `<b style="left:${(rnd() * 96 + 2).toFixed(1)}%;top:${(rnd() * 34 + 3).toFixed(1)}%;--d:${(rnd() * 3).toFixed(1)}s;--s:${(0.6 + rnd() * 0.8).toFixed(2)}"></b>`).join('');
+  return `<div class="night" aria-hidden="true"><i class="moon"></i>${stars}
+    <svg class="skyline" viewBox="0 0 400 80" preserveAspectRatio="xMidYMax slice"><g class="bld">${bld}</g><g class="win">${win}</g></svg></div>`;
+}
+if (isNight) document.documentElement.classList.add('night-time');
+
 $('#app').innerHTML = `
 <main class="wrap">
   ${
@@ -128,7 +151,7 @@ $('#app').innerHTML = `
     <div class="cover"><img src="${mainPhoto}" alt="${esc(couple)}" fetchpriority="high">
       <div class="bokeh" aria-hidden="true">${[[12, 16, 0], [26, 9, 3.5], [44, 22, 1.2], [58, 12, 6], [70, 18, 2.4], [84, 10, 4.6], [36, 14, 7.8], [92, 20, 5.4], [6, 11, 8.6]]
         .map(([x, s, d]) => `<i style="left:${x}%;--s:${s}px;--d:${d}s;--t:${(10 + (x % 5)).toFixed(0)}s"></i>`).join('')}</div>
-      <div class="mag" aria-hidden="true"></div>${drift('drift-cover')}</div>
+      <div class="mag" aria-hidden="true"></div>${drift('drift-cover')}${isNight ? nightScene() : ''}</div>
     <div class="hero-in">
       <div class="save foil">${esc(heroEyebrow)}</div>
       <div class="names">
@@ -205,9 +228,12 @@ $('#app').innerHTML = `
     <div class="carousel" id="gallery"><div class="track">
       ${galleryThumb
         .map((src, i) => `<button type="button" class="slide" data-i="${i}" style="--i:${Math.min(i, 4)}" aria-label="사진 ${i + 1} 크게 보기">
-          <span class="polaroid"><img style="--i:${Math.min(i, 3)}" src="${src}" alt="" loading="lazy" draggable="false"><small>${pad(i + 1)}</small></span>
+          <span class="polaroid"><img style="--i:${Math.min(i, 3)}" src="${src}" alt="" loading="lazy" decoding="async" draggable="false"><small>${pad(i + 1)}</small></span>
         </button>`)
         .join('')}
+      <button type="button" class="slide slide-end" data-i="${galleryThumb.length}" aria-label="갤러리 마지막 장">
+        <span class="polaroid film-end"><span class="fe-in"><i class="fe-holes"></i><em>To be continued…</em><small>우리의 다음 장면 · ${w.year}.${pad(w.month)}.${pad(w.day)}</small><i class="fe-holes"></i></span><small>FIN</small></span>
+      </button>
     </div></div>
     <div class="g-nav">
       ${cat('yellowSpot1', 'cat-gal')}
@@ -324,7 +350,7 @@ $('#app').innerHTML = `
   </section>
 </main>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="사진 크게 보기">
-  <img id="lbImg" alt="">
+  <img id="lbImg" alt="" decoding="async">
   <button class="lb-btn lb-close" type="button" id="lbClose" aria-label="닫기">&times;</button>
   <button class="lb-btn lb-prev" type="button" id="lbPrev" aria-label="이전 사진">&#8249;</button>
   <button class="lb-btn lb-next" type="button" id="lbNext" aria-label="다음 사진">&#8250;</button>
@@ -390,6 +416,7 @@ $('#app').innerHTML = `
   // 예식일은 손으로 그린 듯한 동그라미로 표시
   // 동그라미가 그려진 뒤 작은 눈송이가 내려앉음
   const ring = `<svg viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M37 11C30 4 14 5 8 16S7 40 22 43s21-6 22-18-7-18-17-19"/></svg>
+    <i class="cal-stamp" aria-hidden="true">♥</i>
     <svg class="cal-flake" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5M0-5.5l2.4-2M0-5.5l-2.4-2M0 5.5l2.4 2M0 5.5l-2.4 2"/></svg>`;
   for (let d = 1; d <= days; d++) {
     const wd = (first + d - 1) % 7;
@@ -592,13 +619,16 @@ function countUpDday() {
   document.body.appendChild(bar);
   const wg = bar.querySelector('.w-g'), wb = bar.querySelector('.w-b');
   const fl = bar.querySelector('.walk-fill-l'), fr = bar.querySelector('.walk-fill-r');
-  let queued = false, stop;
+  let queued = false, stop, max = 0, reach = 0;
+  const measure = () => {
+    max = document.documentElement.scrollHeight - window.innerHeight;
+    // 각자 출발점에서 화면 가운데까지 걸어감
+    reach = bar.clientWidth / 2 - wg.offsetWidth - 12;
+  };
   const update = () => {
     queued = false;
-    const y = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight;
+    const y = window.scrollY;
     const p = max > 0 ? Math.min(y / max, 1) : 0;
-    // 각자 출발점에서 화면 가운데까지 걸어감
-    const reach = bar.clientWidth / 2 - wg.offsetWidth - 12;
     wg.style.transform = `translateX(${(p * reach).toFixed(1)}px)`;
     wb.style.transform = `translateX(${(-p * reach).toFixed(1)}px)`;
     fl.style.transform = fr.style.transform = `scaleX(${p.toFixed(3)})`;
@@ -614,7 +644,11 @@ function countUpDday() {
       stop = setTimeout(() => bar.classList.remove('walking'), 160);
     }
   }, { passive: true });
-  window.addEventListener('resize', update);
+  const remeasure = () => { measure(); update(); };
+  window.addEventListener('resize', remeasure);
+  // 방명록·사진이 늦게 불러와져 페이지 길이가 바뀌면 다시 잼
+  if ('ResizeObserver' in window) new ResizeObserver(remeasure).observe(document.body);
+  measure();
   update();
 })();
 
@@ -790,8 +824,8 @@ function countUpDday() {
     if (Math.abs(ph - hitH) > 2) { hitH = ph; hit.style.height = `${ph}px`; }
     // 뾰족해지지 않게 조금씩 고르게 → 바람에 다듬어진 듯 완만한 눈 더미
     smooth(pile, 0.05);
-    // 쌓인 눈은 0.1초마다만 새로 그리고(그림자 효과가 무거움), 매 프레임엔 그려 둔 그림을 붙임
-    if (time - pileAt > 0.1 || pileDirty) {
+    // 쌓인 눈은 0.3초마다만 새로 그리고(그림자 효과가 무거움), 매 프레임엔 그려 둔 그림을 붙임
+    if (time - pileAt > 0.3 || pileDirty) {
       pileAt = time;
       pileDirty = false;
       const top = H - PILE_H;
@@ -867,15 +901,53 @@ function countUpDday() {
       flakes = Array.from({ length: n }, () => make(false));
     }
   }
+  // 성능: 눈송이·결정은 크기별로 한 번만 그려 두고(스프라이트) 매 프레임엔 찍기만 함
+  const sprites = new Map();
+  function sprite(kind, r) {
+    const q = Math.max(1, Math.round(r * 4)), key = kind + q + '@' + pdpr;
+    let sp = sprites.get(key);
+    if (sp) return sp;
+    const rr = q / 4, half = rr + 2, size = Math.ceil(half * 2 * pdpr);
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    const g = c.getContext('2d');
+    g.setTransform(pdpr, 0, 0, pdpr, 0, 0);
+    g.translate(half, half);
+    if (kind === 'd') {
+      g.beginPath();
+      g.arc(0, 0, rr, 0, Math.PI * 2);
+      g.fillStyle = '#fff';
+      g.fill();
+      g.lineWidth = 0.7;
+      g.strokeStyle = 'rgba(110,140,168,.38)';
+      g.stroke();
+    } else {
+      g.beginPath();
+      for (let k = 0; k < 6; k++) {
+        g.rotate(Math.PI / 3);
+        g.moveTo(0, 0); g.lineTo(0, -rr);
+        g.moveTo(0, -rr * 0.55); g.lineTo(rr * 0.28, -rr * 0.8);
+        g.moveTo(0, -rr * 0.55); g.lineTo(-rr * 0.28, -rr * 0.8);
+      }
+      g.lineCap = 'round';
+      g.lineWidth = 2.4;
+      g.strokeStyle = '#fff';
+      g.stroke();
+      g.lineWidth = 1;
+      g.strokeStyle = 'rgba(120,150,180,.75)';
+      g.stroke();
+    }
+    sp = { c, half };
+    if (sprites.size > 120) sprites.clear();
+    sprites.set(key, sp);
+    return sp;
+  }
   // 흰 바탕에서도 보이도록 흰 눈에 옅은 하늘색 테두리
   function dot(x, y, r, a) {
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(255,255,255,${a})`;
-    ctx.fill();
-    ctx.lineWidth = 0.7;
-    ctx.strokeStyle = `rgba(110,140,168,${a * 0.38})`;
-    ctx.stroke();
+    const sp = sprite('d', r);
+    ctx.globalAlpha = a;
+    ctx.drawImage(sp.c, x - sp.half, y - sp.half, sp.half * 2, sp.half * 2);
+    ctx.globalAlpha = 1;
   }
   // 금박 가루: 반짝이며 도는 작은 금 조각
   function glitter(x, y, r, rot, a) {
@@ -905,26 +977,15 @@ function countUpDday() {
     ctx.restore();
   }
   function crystal(x, y, r, rot, a) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(rot);
-    ctx.beginPath();
-    for (let k = 0; k < 6; k++) {
-      ctx.rotate(Math.PI / 3);
-      ctx.moveTo(0, 0); ctx.lineTo(0, -r);
-      ctx.moveTo(0, -r * 0.55); ctx.lineTo(r * 0.28, -r * 0.8);
-      ctx.moveTo(0, -r * 0.55); ctx.lineTo(-r * 0.28, -r * 0.8);
-    }
-    ctx.lineCap = 'round';
-    ctx.lineWidth = 2.4;
-    ctx.strokeStyle = `rgba(255,255,255,${a})`;
-    ctx.stroke();
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = `rgba(120,150,180,${a * 0.75})`;
-    ctx.stroke();
-    ctx.restore();
+    const sp = sprite('c', r), cs = Math.cos(rot) * pdpr, sn = Math.sin(rot) * pdpr;
+    ctx.setTransform(cs, sn, -sn, cs, x * pdpr, y * pdpr);
+    ctx.globalAlpha = a;
+    ctx.drawImage(sp.c, -sp.half, -sp.half, sp.half * 2, sp.half * 2);
+    ctx.globalAlpha = 1;
+    ctx.setTransform(pdpr, 0, 0, pdpr, 0, 0);
   }
   function frame(t) {
+    if (document.body.style.overflow === 'hidden') { last = t; requestAnimationFrame(frame); return; }
     const dt = Math.min((t - last) / 1000 || 0, 0.05);
     last = t;
     time += dt;
@@ -1088,7 +1149,8 @@ function countUpDday() {
   window.addEventListener('popstate', hide);
   // 옆으로 넘기는 폴라로이드: 가운데 사진은 반듯하고 크게, 옆 사진은 기울고 작고 흐리게
   // 위아래로 미는 건 브라우저가 그대로 페이지를 스크롤하고(touch-action: pan-y), 좌우로 미는 것만 직접 받아서 넘김
-  const box = $('#gallery'), track = box.firstElementChild, slides = [...track.querySelectorAll('.slide')];  // n: 위에서 센 사진 수
+  const box = $('#gallery'), track = box.firstElementChild, slides = [...track.querySelectorAll('.slide')], m = slides.length;  // m: 사진 + 마지막 장
+  let curSlide = -1;  // n: 위에서 센 사진 수
   let active = 0, offset = 0, anim = 0, drag = null, moved = false;
   const centerOf = (i) => slides[i].offsetLeft + slides[i].offsetWidth / 2;
   const targetFor = (i) => box.clientWidth / 2 - centerOf(i);
@@ -1109,11 +1171,13 @@ function countUpDday() {
       card.style.setProperty('--sh', `${(Math.max(-1, Math.min(1, d)) * 130).toFixed(1)}%`);
       card.style.setProperty('--sho', (1 - k).toFixed(2));
     });
-    $('#gCount').textContent = `${nearest() + 1} / ${n}`;
+    const near = nearest();
+    $('#gCount').textContent = near >= n ? 'The End' : `${near + 1} / ${n}`;
+    if (near !== curSlide) { slides[curSlide]?.classList.remove('cur'); slides[near].classList.add('cur'); curSlide = near; }
   };
   // 목표 사진까지 부드럽게 이동 (이동하는 동안에도 기울기가 계속 바뀌도록 직접 그림)
   const animateTo = (i) => {
-    active = Math.max(0, Math.min(n - 1, i));
+    active = Math.max(0, Math.min(m - 1, i));
     const from = offset, to = targetFor(active), t0 = performance.now(), dur = reduceMotion ? 1 : 420;
     cancelAnimationFrame(anim);
     const step = (t) => {
@@ -1124,7 +1188,7 @@ function countUpDday() {
     };
     anim = requestAnimationFrame(step);
   };
-  const go = (i) => animateTo((i + n) % n);
+  const go = (i) => animateTo((i + m) % m);
   box.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     cancelAnimationFrame(anim);
@@ -1141,7 +1205,7 @@ function countUpDday() {
     if (!moved) return;
     // 처음·마지막 사진 너머로는 고무줄처럼 살짝만 끌림
     let o = drag.start + dx;
-    const max = targetFor(0), min = targetFor(n - 1);
+    const max = targetFor(0), min = targetFor(m - 1);
     if (o > max) o = max + (o - max) * 0.35;
     if (o < min) o = min + (o - min) * 0.35;
     offset = o;
@@ -1172,6 +1236,7 @@ function countUpDday() {
     if (!s) return;
     const i = Number(s.dataset.i);
     if (i !== active) { go(i); return; }
+    if (i >= n) { go(0); return; }
     // 두 번 톡톡 누르면 하트, 한 번이면 잠깐 기다렸다가 크게 보기
     if (tapTimer) { clearTimeout(tapTimer); tapTimer = 0; heartBurst(e.clientX, e.clientY); return; }
     tapTimer = setTimeout(() => { tapTimer = 0; open(i); }, 280);
@@ -1368,6 +1433,29 @@ $('#share').addEventListener('click', async (e) => {
   }
 });
 
+// ---------- 종이학: 버튼에서 날갯짓하며 화면 위로 (지그재그) ----------
+function paperCrane(from) {
+  const r = from.getBoundingClientRect();
+  const el = document.createElement('div');
+  el.className = 'crane';
+  el.setAttribute('aria-hidden', 'true');
+  el.style.left = `${r.left + r.width / 2}px`;
+  el.style.top = `${r.top}px`;
+  el.innerHTML = `<svg viewBox="0 0 60 40"><path class="cr-wl" d="M30 22 6 4 24 24Z" fill="#F7EBD3" stroke="#C9A25F" stroke-width=".8" stroke-linejoin="round"/>
+    <path d="M10 26 30 22 50 26 30 30Z" fill="#fff" stroke="#C9A25F" stroke-width=".8" stroke-linejoin="round"/>
+    <path d="M50 26 58 14 55 25Z" fill="#fff" stroke="#C9A25F" stroke-width=".8" stroke-linejoin="round"/><path d="M10 26 3 20 8 27Z" fill="#fff" stroke="#C9A25F" stroke-width=".8"/>
+    <path class="cr-wr" d="M30 22 52 3 36 24Z" fill="#fff" stroke="#C9A25F" stroke-width=".8" stroke-linejoin="round"/></svg>`;
+  document.body.appendChild(el);
+  const H = window.innerHeight + 120;
+  el.animate([
+    { transform: 'translate(-50%,-50%) scale(.4) rotate(0)', opacity: 0 },
+    { transform: 'translate(calc(-50% + 30px), calc(-50% - 60px)) scale(1) rotate(-10deg)', opacity: 1, offset: 0.12 },
+    { transform: `translate(calc(-50% - 40px), calc(-50% - ${H * 0.4}px)) scale(1.05) rotate(8deg)`, opacity: 1, offset: 0.45 },
+    { transform: `translate(calc(-50% + 50px), calc(-50% - ${H * 0.75}px)) scale(.9) rotate(-12deg)`, opacity: 1, offset: 0.75 },
+    { transform: `translate(calc(-50% + 10px), calc(-50% - ${H}px)) scale(.7) rotate(0)`, opacity: 0.6 },
+  ], { duration: 1700, easing: 'cubic-bezier(.4,.1,.5,1)' }).finished.then(() => el.remove(), () => el.remove());
+}
+
 // ---------- 맨 위로: 두 사람과 고양이가 썰매를 타고 위로 슝 ----------
 $('#toTop').addEventListener('click', () => {
   window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
@@ -1380,6 +1468,7 @@ $('#toTop').addEventListener('click', () => {
       <path d="M14 10v10M40 10v10M72 10v10M98 10v10" stroke="#7A5240" stroke-width="3"/>
       <path d="M4 22h96q14 0 16-12" stroke="#B9C7D3" stroke-width="3.4" fill="none" stroke-linecap="round"/></svg>`;
   document.body.appendChild(s);
+  paperCrane($('#toTop'));
   s.animate([
     { transform: 'translate(-50%, 0) rotate(-8deg)' },
     { transform: `translate(-50%, ${-(window.innerHeight + 220)}px) rotate(-14deg)` },
