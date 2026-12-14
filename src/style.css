@@ -236,7 +236,7 @@ section+section.in::before{transform:translateX(-50%) rotate(0) scale(1)}
 .cal-head{font-size:15px;margin-bottom:14px}
 .cal-head span{display:block;font-family:var(--f-en);font-size:12px;letter-spacing:.24em;color:var(--muted);line-height:1.4}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 0;max-width:320px;margin:0 auto;font-variant-numeric:tabular-nums;font-size:14px;padding-top:12px;border-top:1px solid var(--line)}
-.cal .dow{font-family:var(--f-en);font-size:11px;font-weight:500;letter-spacing:.06em;color:var(--muted);padding-bottom:6px}
+.cal .dow{font-family:var(--f-en);font-size:12px;font-weight:500;letter-spacing:.06em;color:var(--muted);padding-bottom:6px}
 .cal .d{height:38px;display:flex;align-items:center;justify-content:center;position:relative}
 .cal .sun{color:#C0707C} .cal .sat{color:var(--sat)}
 .cal .on{color:var(--rose);font-weight:700}
@@ -257,7 +257,7 @@ section+section.in::before{transform:translateX(-50%) rotate(0) scale(1)}
 .count div{min-width:64px;padding:0 6px;font-variant-numeric:tabular-nums;overflow:hidden}
 .count div+div{border-left:1px solid var(--line)}
 .count b{display:block;font-size:26px;font-family:var(--f-en);font-style:italic;font-weight:500;line-height:1.2;color:var(--ink)}
-.count small{font-size:10px;color:var(--muted);font-family:var(--f-en);font-weight:500;letter-spacing:.12em;text-transform:uppercase}
+.count small{font-size:11.5px;color:var(--muted);font-family:var(--f-en);font-weight:500;letter-spacing:.12em;text-transform:uppercase}
 
 /* location */
 .venue{font-size:17px;font-weight:700}
@@ -292,7 +292,7 @@ details[open] .acct:nth-of-type(3){animation-delay:.16s}
 @keyframes acct-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 .note{color:var(--muted);font-size:13px;margin-bottom:20px}
 
-.foot{padding:48px 28px 84px;font-size:13px;color:var(--muted);background:linear-gradient(180deg,var(--card),#F3E9DC)}
+.foot{padding:48px 28px 84px;font-size:13px;color:var(--muted);background:linear-gradient(180deg,var(--card),#F5F3F0)}
 .seal-foot{width:44px;margin-bottom:12px}
 /* 마지막 모노그램: 원이 그려지고 이니셜이 떠오름 */
 .seal-foot .ring{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .9s ease}
@@ -339,7 +339,7 @@ details[open] .acct:nth-of-type(3){animation-delay:.16s}
 html.intro-on{overflow:hidden}
 .intro-on .hero,.intro-on .hero *,.intro-on .hero *::before{animation-play-state:paused!important}
 .intro{position:fixed;inset:0;z-index:48;display:grid;place-items:center;cursor:pointer;
-  background:var(--paper) radial-gradient(circle at 50% 40%,#FFFFFF,var(--paper) 70%)}
+  background:#FFFFFF radial-gradient(circle at 50% 40%,#FFFFFF,#F7F6F4 75%)}
 .intro .env{--env-w:min(78vw,330px)}
 .env-open .env-card b{font-family:var(--f-name);font-weight:600;font-size:calc(var(--env-w) * .085);color:var(--ink);line-height:1.2}
 .env-open .env-card small{font-family:var(--f-en);font-size:calc(var(--env-w) * .036);letter-spacing:.22em;text-transform:uppercase;color:var(--rose)}
@@ -516,7 +516,7 @@ section h2{position:relative}
 /* ---------- A. 시네마틱 오프닝 ---------- */
 .intro.cine{display:block;background:none;cursor:pointer}
 .intro.cine.go{animation:none}
-.cine-top,.cine-bot{position:absolute;left:0;right:0;height:50%;background:#FAF5EC;display:flex;justify-content:center;overflow:hidden}
+.cine-top,.cine-bot{position:absolute;left:0;right:0;height:50%;background:#FFFFFF;display:flex;justify-content:center;overflow:hidden}
 .cine-top{top:0;align-items:flex-end;padding-bottom:22px}
 .cine-bot{bottom:0;align-items:flex-start;padding-top:22px}
 .cine-txt{overflow:hidden;text-align:center;padding:4px 10px}
@@ -722,7 +722,7 @@ h2.type{filter:none!important;transform:none!important}
 .a-lines.in .ln{color:var(--ink);text-shadow:0 0 0 rgba(58,51,47,0);transition:opacity .6s ease,color 1.1s ease,text-shadow 1.4s ease;transition-delay:calc(var(--d,0ms) + var(--k) * 150ms)}
 
 /* ---------- 지도 핀 ---------- */
-.map-pin{position:absolute;left:50%;top:calc(50% + 30px);z-index:2;width:30px;height:40px;margin:-40px 0 0 -15px;pointer-events:none;opacity:0;filter:drop-shadow(0 4px 4px rgba(60,40,20,.3))}
+.map-pin{position:absolute;left:50%;top:50%;z-index:2;width:30px;height:40px;margin:-40px 0 0 -15px;pointer-events:none;opacity:0;filter:drop-shadow(0 4px 4px rgba(60,40,20,.3))}
 .map-pin svg{width:100%;height:100%}
 .map-pin .ripple{position:absolute;left:50%;bottom:-6px;width:40px;height:14px;margin-left:-20px;border-radius:50%;border:2px solid rgba(201,162,95,.8);opacity:0}
 .map-wrap.in .map-pin{animation:pin-drop .9s cubic-bezier(.3,1.5,.5,1) .4s both}
@@ -856,7 +856,7 @@ h2.type{filter:none!important;transform:none!important}
 .credits.in .cr-roll{animation:credits-roll 17s linear .4s infinite}
 @keyframes credits-roll{from{transform:translateY(200px)}to{transform:translateY(-100%)}}
 .cr-roll p{margin:0 0 16px;font-size:14px;color:var(--ink);line-height:1.5}
-.cr-roll small{display:block;font:600 10px/1.6 var(--f-en);letter-spacing:.28em;text-transform:uppercase;color:var(--rose)}
+.cr-roll small{display:block;font:600 11.5px/1.6 var(--f-en);letter-spacing:.28em;text-transform:uppercase;color:var(--rose)}
 .cr-roll .cr-title{font:500 20px/1.3 var(--f-en);letter-spacing:.08em;margin-bottom:22px}
 .cr-roll .cr-end{color:var(--rose);font-size:18px;margin-bottom:0}
 @media (prefers-reduced-motion:reduce){
@@ -873,7 +873,7 @@ html,body{overflow-x:clip}
 .fm-grip{display:block;width:40px;height:4px;margin:-10px auto 14px;border-radius:2px;background:#DDD7CF}
 
 /* ---------- 성능: 화면 밖으로 나간 섹션의 반복 애니메이션은 멈춰 둠 (다시 보이면 이어서 재생) ---------- */
-.rv:not(.in) *:not(#_),.hero:not(.play) *:not(#_){animation-play-state:paused!important}  /* :not(#_) = 낮잠 같은 !important 애니메이션보다 우선 */
+.rv:not(.in) *:not(#_),.rv.off *:not(#_),.hero.off *:not(#_){animation-play-state:paused!important}  /* :not(#_) = 낮잠 같은 !important 애니메이션보다 우선 */
 
 /* ---------- 달력 하트 도장: 동그라미가 그려진 뒤 '쾅' ---------- */
 .cal .on .cal-stamp{position:absolute;right:-7px;bottom:-6px;z-index:1;display:grid;place-items:center;width:18px;height:18px;border:1.4px solid #D98C99;border-radius:50%;
@@ -907,10 +907,10 @@ html,body{overflow-x:clip}
 @keyframes moon-rise{from{opacity:0;translate:0 24px}}
 .night b{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;box-shadow:0 0 4px 1px rgba(255,250,230,.8);transform:scale(var(--s));opacity:0;animation:night-star 3s ease-in-out calc(var(--d) + 1.6s) infinite}
 @keyframes night-star{0%,100%{opacity:.15}50%{opacity:1}}
-.skyline{position:absolute;left:0;right:0;bottom:12%;width:100%;height:17%;animation:dusk 2.4s ease 1.2s both}
-.skyline .bld{fill:rgba(26,32,64,.42)}
+.skyline{position:absolute;left:0;right:0;bottom:2%;width:100%;height:15%;animation:dusk 2.4s ease 1.2s both}
+.skyline .bld{fill:rgba(26,32,64,.3)}
 .skyline .win rect{fill:#FFD99A;opacity:0;animation:win-on .6s ease var(--d) forwards}
-@keyframes win-on{to{opacity:.9}}
+@keyframes win-on{to{opacity:.7}}
 
 /* ---------- 방명록 카드: 종이가 바람에 살랑이며 내려앉듯 ---------- */
 .gb-card{--fx:-30px;--fr:-6deg;animation:gb-flutter 1s cubic-bezier(.3,.6,.3,1) both;animation-delay:calc(var(--i) * 110ms)}
@@ -928,3 +928,43 @@ html,body{overflow-x:clip}
   .cal .on .cal-stamp{opacity:.92;transform:rotate(-14deg);animation:none!important}
   .gb-card,.slide-end .fe-in *{animation:none!important}
 }
+
+/* ---------- 맨 위 걷는 막대: 내용 위에서는 옅은 흰 바탕을 깔아 제목과 겹쳐 보이지 않게 ---------- */
+.walk-bg{position:absolute;left:0;right:0;top:calc(-1 * env(safe-area-inset-top,0px));bottom:-16px;background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(255,255,255,.9) 62%,rgba(255,255,255,0));opacity:0;transition:opacity .35s ease}
+.walk.solid .walk-bg{opacity:1}
+
+/* ---------- 음악 버튼: 사진·제목을 가리지 않게 오른쪽 아래로 ---------- */
+.bgm{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 54px);right:14px;width:40px;height:40px}
+
+/* ---------- 계좌 카드는 장식(말린 잎·꽃)보다 위에 ---------- */
+details{position:relative;z-index:5;background:#fff}
+
+/* ---------- 전화번호 ---------- */
+.addr .tel{color:inherit;text-decoration:underline;text-decoration-color:rgba(173,133,80,.45);text-underline-offset:3px}
+
+/* ---------- 함께한 날 ---------- */
+.since-days{display:block;margin-top:4px;font-size:13px;color:var(--muted)}
+.since-days b{color:var(--rose);font-weight:700}
+
+/* ---------- 공유 버튼: 눈에 잘 띄는 버튼으로 ---------- */
+.share-row{gap:8px;margin-top:22px}
+.share-row .link-btn{flex:1 1 0;min-width:0;max-width:130px;padding:11px 6px;border:1px solid var(--line);border-radius:999px;background:#fff;text-decoration:none;font-size:13px;font-weight:600;box-shadow:0 2px 8px rgba(46,43,56,.05)}
+.share-row .link-btn+.link-btn{border-left:1px solid var(--line)}
+.share-row #share{background:var(--rose);border-color:var(--rose);color:#fff}
+.share-row .link-btn:hover{color:var(--rose)}
+.share-row #share:hover{color:#fff}
+
+/* ---------- 갤러리: 사진 모아 보기 ---------- */
+.g-all{display:inline-flex;align-items:center;gap:6px;margin:14px auto 0;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+.g-all svg{width:13px;height:13px;fill:none;stroke:var(--rose);stroke-width:1.3}
+.g-grid{position:fixed;inset:0;z-index:51;overflow:auto;overscroll-behavior:contain;background:#fff;padding:0 0 calc(24px + env(safe-area-inset-bottom,0px))}
+.g-grid[hidden]{display:none}
+.gg-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 12px;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}
+.gg-head b{font-size:16px}
+.gg-head small{font-family:var(--f-en);font-size:13px;color:var(--rose);margin-left:4px}
+.gg-close{width:38px;height:38px;border:0;border-radius:50%;background:#F4F1ED;font-size:24px;line-height:38px;color:var(--ink);cursor:pointer}
+.gg-list{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;max-width:600px;margin:3px auto 0}
+.gg-list button{position:relative;aspect-ratio:1;padding:0;border:0;background:#F4F1ED;overflow:hidden;cursor:pointer;animation:gg-in .45s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 30ms)}
+.gg-list img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
+@keyframes gg-in{from{opacity:0;transform:scale(.92)}}
+@media (prefers-reduced-motion:reduce){.gg-list button{animation:none}}

@@ -142,6 +142,16 @@ function nightScene() {
 }
 if (isNight) document.documentElement.classList.add('night-time');
 
+// ---------- 함께한 지 며칠째 (config.greeting.metOn 부터 오늘까지, 첫날이 1일째) ----------
+const metOn = c.greeting.metOn ? c.greeting.metOn.split('-').map(Number) : null;
+const togetherDays = (() => {
+  if (!metOn) return 0;
+  const kst = new Date(Date.now() + 9 * 3600000);
+  const today = Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate());
+  return Math.floor((today - Date.UTC(metOn[0], metOn[1] - 1, metOn[2])) / 86400000) + 1;
+})();
+const metText = metOn ? `${metOn[0]}. ${pad(metOn[1])}. ${pad(metOn[2])}` : '';
+
 $('#app').innerHTML = `
 <main class="wrap">
   ${
@@ -207,7 +217,7 @@ $('#app').innerHTML = `
         <path class="since-path" d="M22 74C64 26 104 102 158 68S250 26 296 56"/>
         <g class="since-nodes"></g>
       </svg>
-      <figcaption>처음 만난 해부터 열 번째 겨울까지</figcaption>
+      <figcaption>처음 만난 해부터 열 번째 겨울까지${togetherDays > 0 ? `<span class="since-days">${metOn[0]}년 ${metOn[1]}월 ${metOn[2]}일부터, 오늘로 <b>${togetherDays.toLocaleString('ko-KR')}일째</b></span>` : ''}</figcaption>
     </figure>`
         : ''
     }
@@ -241,6 +251,7 @@ $('#app').innerHTML = `
       <span id="gCount">1 / ${galleryThumb.length}</span>
       <button type="button" id="gNext" aria-label="다음 사진">&#8250;</button>
     </div>
+    <button type="button" class="g-all" id="gAll"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 1.5h5v5h-5zM9.5 1.5h5v5h-5zM1.5 9.5h5v5h-5zM9.5 9.5h5v5h-5z"/></svg>사진 모아 보기</button>
   </section>`
       : ''
   }
@@ -263,7 +274,7 @@ $('#app').innerHTML = `
     <h2>오시는 길</h2>
     <div class="venue">${esc(c.venue.name)}</div>
     <div class="addr">${esc(c.venue.address)}</div>
-    <div class="addr">${esc(c.venue.detail)}${c.venue.tel ? ` · Tel. ${esc(c.venue.tel)}` : ''}</div>
+    <div class="addr">${esc(c.venue.detail)}${c.venue.tel ? ` · <a class="tel" href="tel:${esc(c.venue.tel.replace(/[^0-9+]/g, ''))}">Tel. ${esc(c.venue.tel)}</a>` : ''}</div>
     <div class="map-wrap">
     ${cat('cheeseTabby', 'cat-peek')}
     ${mapPin()}
@@ -329,14 +340,12 @@ $('#app').innerHTML = `
     ${esc(c.closing)}
     <div class="credits" aria-label="엔딩 크레딧">
       <div class="cr-roll">
-        <p class="cr-title">The Wedding of</p>
-        <p><small>Groom</small>${esc(c.groom.name)}</p>
-        <p><small>Bride</small>${esc(c.bride.name)}</p>
-        <p><small>신랑 측 혼주</small>${esc(c.groom.father)} · ${esc(c.groom.mother)}</p>
-        <p><small>신부 측 혼주</small>${esc(c.bride.father)} · ${esc(c.bride.mother)}</p>
-        <p><small>Date</small>${esc(dateKo)}</p>
-        <p><small>Place</small>${esc(c.venue.name)}</p>
-        <p><small>Special Thanks</small>함께해 주신 모든 분들</p>
+        <p class="cr-title">${metOn ? `Since ${metText}` : 'Our Story'}</p>
+        ${togetherDays > 0 ? `<p><small>Together</small>함께한 지 ${togetherDays.toLocaleString('ko-KR')}일째</p>` : ''}
+        <p><small>Winters</small>함께 보낸 열 번의 겨울</p>
+        <p><small>Thanks to</small>늘 곁에서 응원해 주신<br>양가 부모님</p>
+        <p><small>Special Thanks</small>오늘을 함께 축하해 주신<br>모든 분들</p>
+        <p><small>Next Chapter</small>${w.year}. ${pad(w.month)}. ${pad(w.day)}, 평생의 약속</p>
         <p class="cr-end">♥</p>
       </div>
     </div>
@@ -477,8 +486,9 @@ function tick() {
   $('#clock').hidden = !lastDay;
   $('#count').hidden = lastDay;
   if (lastDay) setClock(H, M, S, (H * 3600 + M * 60 + S) / 86400);
-  daysLeft = D + 1;
-  if (!ddayCounting && $('#ddayNum')) $('#ddayNum').textContent = `${daysLeft}일`;
+  // 문장과 아래 숫자판(DAYS)이 같은 날 수를 보여 주도록 — 하루도 안 남으면 시간으로
+  daysLeft = D;
+  if (!ddayCounting && $('#ddayNum')) $('#ddayNum').textContent = D > 0 ? `${D}일` : `${H}시간`;
   // 바뀐 숫자만 공항 안내판처럼 착 넘어감
   [D, pad(H), pad(M), pad(S)].forEach((v, i) => {
     const b = countCells[i];
@@ -571,9 +581,9 @@ const REVEAL = [
     (entries) => entries.forEach((e) => e.isIntersecting && show(e.target)),
     { rootMargin: '0px 0px -5% 0px' }
   );
-  // 화면 밖으로 완전히 나가면 원래 상태로 되돌려서, 다시 스크롤할 때 또 재생
+  // 화면 밖으로 나가면 'off' — 반복 애니메이션만 쉬고, 이미 나온 내용은 그대로 둠
   const hideIO = new IntersectionObserver((entries) =>
-    entries.forEach((e) => !e.isIntersecting && e.target.classList.remove('in'))
+    entries.forEach((e) => e.target.classList.toggle('off', !e.isIntersecting))
   );
   els.forEach((el) => { showIO.observe(el); hideIO.observe(el); });
   // 맨 아래 요소는 화면 안쪽 기준선까지 올라오지 못하므로, 끝까지 내리면 보이는 것을 모두 등장시킴
@@ -582,10 +592,10 @@ const REVEAL = [
     els.forEach((el) => el.getBoundingClientRect().top < window.innerHeight && show(el));
   }, { passive: true });
 
-  // 첫 화면 애니메이션도 화면 밖으로 나갔다 돌아오면 다시 재생
+  // 첫 화면: 처음 한 번 재생하고, 화면 밖에 있는 동안은 반복 애니메이션만 쉼
   const hero = $('.hero');
   hero.classList.add('play');
-  new IntersectionObserver(([e]) => hero.classList.toggle('play', e.isIntersecting)).observe(hero);
+  new IntersectionObserver(([e]) => hero.classList.toggle('off', !e.isIntersecting)).observe(hero);
 })();
 
 // D-day 숫자가 탁상 달력처럼 한 장씩 넘어가며 오늘 날짜까지 (처음엔 빠르게, 끝에서 천천히)
@@ -612,7 +622,7 @@ function countUpDday() {
   const bar = document.createElement('div');
   bar.className = 'walk';
   bar.setAttribute('aria-hidden', 'true');
-  bar.innerHTML = `<i class="walk-fill walk-fill-l"></i><i class="walk-fill walk-fill-r"></i>
+  bar.innerHTML = `<i class="walk-bg"></i><i class="walk-fill walk-fill-l"></i><i class="walk-fill walk-fill-r"></i>
     <div class="walker w-g">${cat('cheeseTabby', 'w-cat')}${groom()}</div>
     <div class="walker w-b">${bride()}${cat('calico', 'w-cat')}</div>
     <span class="walk-heart">♥</span>`;
@@ -633,6 +643,7 @@ function countUpDday() {
     wb.style.transform = `translateX(${(-p * reach).toFixed(1)}px)`;
     fl.style.transform = fr.style.transform = `scaleX(${p.toFixed(3)})`;
     bar.classList.toggle('met', p > 0.985);
+    bar.classList.toggle('solid', y > window.innerHeight * 0.5);
     setSky(p, reduceMotion);
   };
   window.addEventListener('scroll', () => {
@@ -681,7 +692,7 @@ function countUpDday() {
   }, { passive: true });
 
   // 쌓인 눈: STEP px 간격마다 높이
-  const STEP = 3, BASE = 15, MAX = 42;
+  const STEP = 3, BASE = 10, MAX = 30;
   let pile = [], sparkles = [], pileFill = null;
   // 눈 결: 흰 알갱이와 옅은 하늘색 알갱이를 뿌린 작은 무늬를 반복해서 덮음
   const GRAIN = (() => {
@@ -1147,6 +1158,34 @@ function countUpDday() {
   };
   const close = () => { if (history.state?.lb) history.back(); else hide(); };
   window.addEventListener('popstate', hide);
+  // 사진 모아 보기: 작은 사진을 한 화면에 → 누르면 그 사진을 크게
+  const grid = document.createElement('div');
+  grid.className = 'g-grid';
+  grid.id = 'gGrid';
+  grid.hidden = true;
+  grid.setAttribute('role', 'dialog');
+  grid.setAttribute('aria-modal', 'true');
+  grid.setAttribute('aria-label', '사진 모아 보기');
+  grid.innerHTML = `<div class="gg-head"><b>우리의 사진 <small>${n}</small></b><button type="button" class="gg-close" aria-label="닫기">&times;</button></div>
+    <div class="gg-list">${galleryThumb.map((src, i) => `<button type="button" data-i="${i}" style="--i:${Math.min(i, 14)}" aria-label="사진 ${i + 1} 크게 보기"><img src="${src}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>`;
+  document.body.appendChild(grid);
+  const hideGrid = () => { if (grid.hidden) return; grid.hidden = true; if (lb.hidden) document.body.style.overflow = ''; };
+  window.addEventListener('popstate', () => { if (!history.state?.grid) hideGrid(); });
+  $('#gAll').addEventListener('click', () => {
+    grid.hidden = false;
+    grid.scrollTop = 0;
+    document.body.style.overflow = 'hidden';
+    history.pushState({ grid: 1 }, '');
+  });
+  grid.querySelector('.gg-close').addEventListener('click', () => { if (history.state?.grid) history.back(); else hideGrid(); });
+  grid.querySelector('.gg-list').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-i]');
+    if (!b) return;
+    // 모아 보기 기록 자리를 크게 보기로 바꿔서, 뒤로가기 한 번이면 청첩장으로 돌아옴
+    history.replaceState({ lb: 1 }, '');
+    grid.hidden = true;
+    open(Number(b.dataset.i));
+  });
   // 옆으로 넘기는 폴라로이드: 가운데 사진은 반듯하고 크게, 옆 사진은 기울고 작고 흐리게
   // 위아래로 미는 건 브라우저가 그대로 페이지를 스크롤하고(touch-action: pan-y), 좌우로 미는 것만 직접 받아서 넘김
   const box = $('#gallery'), track = box.firstElementChild, slides = [...track.querySelectorAll('.slide')], m = slides.length;  // m: 사진 + 마지막 장
@@ -1635,14 +1674,15 @@ openStore(c.firebase).then((store) => {
       // 끌다가 버튼 위에서 손을 떼도 버튼이 눌리지 않게
       el.addEventListener('click', (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
     }
-    // 첫 화면을 지나 인사말까지 읽었을 즈음(화면 1.5배 스크롤) 또는 20초 뒤
-    let timer = setTimeout(start, 20000);
+    // 날짜·오시는 길까지 다 본 뒤(오시는 길 섹션이 화면 위로 지나가면) 또는 45초 뒤
+    let timer = setTimeout(start, 45000);
     function start() {
       clearTimeout(timer);
       removeEventListener('scroll', onScroll);
       setTimeout(showNudge, 1200);
     }
-    const onScroll = () => { if (scrollY > innerHeight * 1.5) start(); };
+    const locSec = $('#location');
+    const onScroll = () => { if (locSec ? locSec.getBoundingClientRect().bottom < innerHeight * 0.6 : scrollY > innerHeight * 3) start(); };
     addEventListener('scroll', onScroll, { passive: true });
   }
   const syncAttend = () => { rForm.querySelector('.fm-attend').hidden = rForm.attend.value !== 'yes'; };
