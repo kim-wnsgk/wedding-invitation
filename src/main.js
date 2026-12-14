@@ -289,7 +289,13 @@ $('#app').innerHTML = `
       <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.venue.address)}">구글 지도</a>
     </div>
     <div class="ways">
-      ${c.directions.map((d) => `<div><h3>${esc(d.title)}${vehicle(d.title)}</h3><p>${esc(d.text)}</p></div>`).join('')}
+      ${c.directions.map((d) => {
+        // **강조** → 굵게 (글자는 먼저 안전하게 바꾼 뒤)
+        const rich = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+        const lines = d.lines || (d.text ? [d.text] : []);
+        return `<div class="way"><h3>${esc(d.title)}${vehicle(d.title)}</h3>
+        <ul>${lines.map((l) => `<li>${rich(l)}</li>`).join('')}</ul>${d.note ? `<p class="way-note">${rich(d.note)}</p>` : ''}</div>`;
+      }).join('')}
     </div>
   </section>
 
